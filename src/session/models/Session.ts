@@ -1,5 +1,5 @@
 import { Schema, model, Document, Types } from 'mongoose';
-import { ISession } from '../interfaces/ISession';
+import { ISession } from '../interfaces/ISession.js';
 
 const sessionSchema = new Schema<ISession>(
   {
@@ -13,15 +13,6 @@ const sessionSchema = new Schema<ISession>(
   }
 );
 
-// Create TTL index for automatic expiration
-sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+const Session = model<ISession>('Session', sessionSchema);
 
-// Add a pre-save hook to ensure sessionId is set
-sessionSchema.pre<ISession>('save', function (next) {
-  if (!this.sessionId) {
-    this.sessionId = new Types.ObjectId().toHexString();
-  }
-  next();
-});
-
-export const Session = model<ISession & Document>('Session', sessionSchema);
+export default Session;
